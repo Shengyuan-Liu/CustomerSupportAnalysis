@@ -9,7 +9,8 @@
 - 2026-11-25 加入 Prediction System 后，从新 kernel 完整重跑了一遍（66 个代码格，没有报错，约 7 分钟）。下面的数字都是这次的结果。
 - 2026-11-26 精简了 notebook 的 Markdown 文字（约 7,600 → 4,500 词）。只改了文字，没有改代码，输出不变。这份文档比 notebook 写得细，一些细节只在这里有。
 - 2026-11-27 删掉了 10 个多余的 `.copy()`，然后从新 kernel 完整重跑（66 个代码格，没有报错，约 7 分钟）。所有输出和之前完全一样，下面的数字不变。
-- 2026-11-29 删掉了 RQ3 的 6.4（按品牌和问题长度分组）和第 7 节最后一格（20 个相似案例的等待时间），其他格的输出不变。notebook 里有些格是在 VS Code 里单独重跑的，执行编号不连续，提交前要从新 kernel 整本重跑一次。
+- 2026-11-29 删掉了 RQ3 的 6.4（按品牌和问题长度分组）和第 7 节最后一格（20 个相似案例的等待时间），其他格的输出不变。
+- 2026-11-29 为提交做准备：开头加了数据来源，仓库根目录加了 `README.md`（提交时只交 `main.ipynb`，所以 notebook 里不提 README，运行说明直接写在 notebook 开头的 “### How to Run”），然后从新 kernel 整本重跑（64 个代码格，执行编号 1–64 连续，没有报错，约 7 分钟）。所有输出和之前一样，只有 RQ3 第 5 节 1,000 次检索的计时从 0.13 秒变成 0.12 秒。
 
 ## 项目概览
 
@@ -40,7 +41,7 @@
 
 ## 数据文件
 
-- `data/twcs/twcs.csv`：原始数据，2,811,774 条推文，7 列。
+- `data/twcs/twcs.csv`：原始数据，2,811,774 条推文，7 列。来自 Kaggle 的 [Customer Support on Twitter](https://www.kaggle.com/datasets/thoughtvector/customer-support-on-twitter)，需要自己下载（见 `README.md`）。
 - `data/cleaned_df.pkl`：Data Cleaning 第 8 节的结果，555,973 条推文，比原始数据多 `related_brand`（相关品牌）和 `language`（语言）两列。Data Cleaning 第 9 节、RQ2 和 RQ3 会读它。
 - `data/cases.pkl`：Data Cleaning 第 9–11 节的结果，215,852 个案例。一个案例是一条客户推文加上品牌对它的第一条回复。三个 RQ 都用它。列：
   - `case_id`：客户推文的 ID，每个案例唯一。
@@ -53,6 +54,7 @@
 - `data/search_cases.pkl`、`data/search_emb.npy`：RQ3 第 7 节保存的检索库，给最后的系统用。
 
 运行方式：
+- 下载数据、安装依赖和运行的步骤：notebook 开头的 “### How to Run” 有简短版（评委只拿到 notebook）；仓库根目录的 `README.md` 有完整版。
 - 在仓库根目录运行（代码里的路径都是 `./data/...`），依赖见 `requirements.txt`。
 - 需要先准备好原始数据 `data/twcs/twcs.csv`。
 - 语言检测大约要 6 分钟。`cleaned_df.pkl` 保存以后，后面的部分都直接读文件，不用每次从头跑。
@@ -482,3 +484,11 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
     - notebook 里改了 6 处：RQ1 Summary、RQ3 第 7 节标题、系统那一节标题、类的说明、等待时间表的图标题、Conclusion。
     - 图标题改了以后，重跑了生成这张图需要的部分（开头的 import 和 RQ1 到这一格，约 30 秒），只替换了这张图；图下面的表格和之前完全一样。
     - 更新记录里以前的条目保留当时的叫法。
+  - 为提交做准备（按评分要求检查 notebook 后改的必须项）：
+    - notebook 开头的说明格在 Background 后面加了 “### Data”：数据集名称、Kaggle 链接、规模，以及原始文件放在 `./data/twcs/twcs.csv`。课程的 Final Project Guidelines 要求给出所有数据的链接，之前 notebook 里没有。
+    - 仓库根目录新增 `README.md`（英文）：项目简介和三个 RQ、最终结果在 `main.ipynb`（`piplines/` 是早期草稿）、数据下载和存放位置、安装依赖、运行方法和用时（约 7 分钟，第一次运行要联网下载模型）、notebook 生成的文件、仓库结构。
+    - 从新 kernel 整本重跑（`jupyter nbconvert --execute`）：64 个代码格，执行编号 1–64 连续，没有报错，用时 6 分 58 秒。之前有几格是单独重跑的，执行编号不连续（系统那一节有一格是 43）。
+    - 逐格对比重跑前后的输出（文字、表格和图的数量）：除了 RQ3 第 5 节的检索计时（0.13 → 0.12 秒），全部一样，所以文档和 notebook 里的数字都不用改。
+    - 清理输出的做法和之前一样：去掉 torch 的提示、HF Hub 警告和模型加载进度条，语言检测的进度条只留最后一行；去掉 nbconvert 加的执行时间戳，notebook 的元数据保持原样。
+    - 提交时只交 `main.ipynb`，所以删掉 notebook 开头 “### Data” 里的 “(see `README.md`)”。notebook 里不再提到 README；`README.md` 文件本身还在仓库里。只改文字，不用重跑。
+    - 因为只交 notebook，把运行说明写进开头的说明格，在 “### Data” 后面加 “### How to Run”，三条：Python 3.11 以上和要装的包（pandas、numpy、matplotlib、statsmodels、scikit-learn、sentence-transformers、langdetect、tqdm，对应开头的 import）；把 `twcs.csv` 放进 `./data/twcs/`，在 notebook 所在的文件夹从新 kernel 全部运行，中间文件存到 `./data/`；整本约 7 分钟（语言检测约 6 分钟），第一次运行要联网下载 `all-MiniLM-L6-v2`，编码还要再几分钟。只改文字，不用重跑。

@@ -5,8 +5,8 @@
 最后更新：2026-11-29
 
 当前状态：
-- 整本 notebook 都已完成：Data Cleaning、RQ1、RQ2、RQ3、Delivered System 和 Conclusion。
-- 2026-11-25 加入 Delivered System 后，从新 kernel 完整重跑了一遍（66 个代码格，没有报错，约 7 分钟）。下面的数字都是这次的结果。
+- 整本 notebook 都已完成：Data Cleaning、RQ1、RQ2、RQ3、Prediction System 和 Conclusion。
+- 2026-11-25 加入 Prediction System 后，从新 kernel 完整重跑了一遍（66 个代码格，没有报错，约 7 分钟）。下面的数字都是这次的结果。
 - 2026-11-26 精简了 notebook 的 Markdown 文字（约 7,600 → 4,500 词）。只改了文字，没有改代码，输出不变。这份文档比 notebook 写得细，一些细节只在这里有。
 - 2026-11-27 删掉了 10 个多余的 `.copy()`，然后从新 kernel 完整重跑（66 个代码格，没有报错，约 7 分钟）。所有输出和之前完全一样，下面的数字不变。
 - 2026-11-29 删掉了 RQ3 的 6.4（按品牌和问题长度分组）和第 7 节最后一格（20 个相似案例的等待时间），其他格的输出不变。notebook 里有些格是在 VS Code 里单独重跑的，执行编号不连续，提交前要从新 kernel 整本重跑一次。
@@ -20,7 +20,7 @@
   - RQ1：发推的时间和措辞会不会影响回复速度？（早上还是晚上；礼貌还是粗鲁）
   - RQ2：客服面对计划内高峰和计划外紧急事件时，反应有什么不同？
   - RQ3：相似案例搜索在什么情况下有帮助：关键词（TF-IDF）还是语义向量（embedding）？
-- 最终交付（Delivered System）：一个系统，输入客户的问题，根据措辞、发推时间、是否高峰期给出预计等待时间，并展示几个相似的历史案例。
+- 预测系统（Prediction System）：一个系统，输入客户的问题，根据措辞、发推时间、是否高峰期给出预计等待时间，并展示几个相似的历史案例。
 
 ## 全文约定
 
@@ -203,7 +203,7 @@ RQ1 问的是：发推时间和措辞会不会影响回复速度。开头重新�
   - Apple 深夜基本不回复，美东 23 点以后发的推文要等到第二天早上。这不是 bug 造成的。Amazon 全天都在回复。
   - 粗鲁推文只是看起来更慢：它们更多出现在夜间和 bug 期间。在同一小时、同一天比较，几乎没有差别。
   - 礼貌用语对 Amazon 有小的、方向相反的影响（各在 2 分钟左右以内），对 Apple 几乎没有影响。
-  - Delivered System 估计等待时间时，发推小时是最有用的输入；对 Apple 来说，那天是否处在高峰事件期间也有用（具体日期没法用在未来的问题上）。措辞只会让预测变化几分钟。
+  - Prediction System 估计等待时间时，发推小时是最有用的输入；对 Apple 来说，那天是否处在高峰事件期间也有用（具体日期没法用在未来的问题上）。措辞只会让预测变化几分钟。
 - 限制：统一用美东时间（不知道真实时区）；词表读不懂反讽和上下文，也没有人工检查过；回归只能说明相关，不能说明因果（例如粗鲁推文可能问题更难）。“数据只有约 9 周”只写在最后的 Conclusion 里。
 
 ## Influence of Peak Events (RQ2)
@@ -259,7 +259,7 @@ RQ2 问的是：客服面对计划内的高峰（Amazon 黑五到网络星期一
 
 ## Retrieving Related Cases (RQ3)
 
-RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案例，用关键词（TF-IDF）还是语义向量（sentence embeddings）更有帮助，在什么情况下。两种方法都按余弦相似度排序，只在同一品牌里找。第 1–3 节建检索库，第 4–5 节用两种方法找匹配，第 6 节比较，第 7 节把选中的方法做成给交付系统用的搜索函数。
+RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案例，用关键词（TF-IDF）还是语义向量（sentence embeddings）更有帮助，在什么情况下。两种方法都按余弦相似度排序，只在同一品牌里找。第 1–3 节建检索库，第 4–5 节用两种方法找匹配，第 6 节比较，第 7 节把选中的方法做成给预测系统用的搜索函数。
 
 ### 1. Read Data
 
@@ -317,7 +317,7 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
     - Embedding 赢得最多：Amazon 客户要更多 Kannada 电影。TF-IDF 第 1 个也是 Kannada 请求，但第 2、3 个只是含有 "films" 和 "available"（Prime 上没有某部电影、某个地区看不了电影）；embedding 前 3 个都在要 Kannada 电影，它们的回复和真实回复一样（"stay tuned as we expand our content selection"）。
     - TF-IDF 赢得最多：Apple 客户创建 Apple ID 时不能选 “None”、只能填信用卡，还说已经发了 DM。真实回复只是确认收到 DM。TF-IDF 找到的是“请回复我的 DM”这类推文，回复也只谈 DM；embedding 找到的是 Apple ID 和付款问题，第 3 个就是同一个问题（没有 “None” 付款选项），但这些回复在讲问题本身。所以这次 TF-IDF 赢是因为真实回复的用词，不是因为匹配更有用。
 
-### 7. Search Function for the Delivered System
+### 7. Search Function for the Prediction System
 
 - 方法：
   - 评估结束后，把 query 期间也加入检索库（表格用 `pd.concat`，向量用 `np.vstack`），保存为 `data/search_cases.pkl` 和 `data/search_emb.npy`。
@@ -330,7 +330,7 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
 ### RQ3 Summary
 
 - 结论：语义向量找到的相似案例比关键词略好，但优势很小。
-- 决定：交付系统用 embedding（第 7 节的 `search()`），1,000 个 query 只要约 0.1 秒，够快。TF-IDF 作为基线：不用下载模型，容易解释，匹配结果和问题用词相同。
+- 决定：预测系统用 embedding（第 7 节的 `search()`），1,000 个 query 只要约 0.1 秒，够快。TF-IDF 作为基线：不用下载模型，容易解释，匹配结果和问题用词相同。
 - Summary 里还用示例问题（Music app 闪退）说明 embedding 的匹配更准（见第 4、5 节的结果）。
 - 限制：
   - 回复相似度是间接指标：约 20% 的回复是模板。
@@ -338,7 +338,7 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
   - 只测了最后 6 天的 1,000 个 query，匹配结果没有人工检查。
   - Apple ID 的例子（TF-IDF 赢只是因为真实回复只确认了 DM）写在 6.3，Summary 里不再重复。
 
-## Delivered System
+## Prediction and Recommendation System
 
 这一部分只做整合：每一步都直接用前面已有的做法和结果，不加新算法、不训练新模型。系统写成一个 class：`SupportAssistant`。
 
@@ -384,15 +384,15 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
   - RQ1：什么时候发比怎么写重要得多；Apple 深夜基本不回复，Amazon 全天回复；控制小时和日期后，措辞最多只改变约 15%（Amazon 的 thanks 是 −15.3%）。
   - RQ2：Amazon 在计划内高峰反而更快（中位数 11.2 → 8.4 分钟）；Apple 在 iOS 11.1 bug 期间中位等待约变成 3.3 倍。
   - RQ3：语义向量找到的相似案例比关键词略好，但优势很小。
-- Delivered System 把三者合在一起：发推小时和高峰给出预计等待时间，措辞稍作调整，embedding 搜索给出相似案例。例子：同一个 Apple 问题，14:00 发约 30 分钟，23:30 发约 9 小时。
+- Prediction System 把三者合在一起：发推小时和高峰给出预计等待时间，措辞稍作调整，embedding 搜索给出相似案例。例子：同一个 Apple 问题，14:00 发约 30 分钟，23:30 发约 9 小时。
 - 局限：数据只有 2017 年底约 9 周、两个品牌、每个品牌一个高峰事件；统一用美东时间；预计等待时间来自过去的中位数，没有在新问题上检验准确度；是否高峰需要客服方提供。
 
 ## 已知问题和待办
 
 - RQ3 可以补充：人工抽查一部分匹配结果（例如 30 个 query，每种方法前 3 个，不看方法名标“相关/不相关”），这是“到底有没有帮助”最直接的证据。
 - RQ1 的 Limitations 还没写三点：数据缺口（11/9–10、11/18）、`is_first_tweet` 约 1.4% 标错、4 个词以内的推文直接算英文。
-- Delivered System 的预计等待时间没有在新问题上检验准确度（已写进 Conclusion 的局限）。如果要补，可以用和 RQ3 一样的时间切分：用 11/27 以前的首次提问建表，看最后几天的真实等待离估计有多远。这一节按要求只做整合，所以没有加。
-- 变量覆盖：`cases` 在 RQ2、RQ3 开头被重新读取，RQ2 的 `summary` 被 RQ3 的同名变量覆盖，RQ1 `flag()` 依赖的全局变量 `text` 被 RQ3 第 7 节的循环改掉。按顺序运行没有影响，Delivered System 也没有用到这些变量（它自己从检索库建表，直接用 RQ1 的词表）。
+- Prediction System 的预计等待时间没有在新问题上检验准确度（已写进 Conclusion 的局限）。如果要补，可以用和 RQ3 一样的时间切分：用 11/27 以前的首次提问建表，看最后几天的真实等待离估计有多远。这一节按要求只做整合，所以没有加。
+- 变量覆盖：`cases` 在 RQ2、RQ3 开头被重新读取，RQ2 的 `summary` 被 RQ3 的同名变量覆盖，RQ1 `flag()` 依赖的全局变量 `text` 被 RQ3 第 7 节的循环改掉。按顺序运行没有影响，Prediction System 也没有用到这些变量（它自己从检索库建表，直接用 RQ1 的词表）。
 - 随机种子现在全部用 `random_seed`，值仍是 42；AGENTS.md 写的是 1007。改成 1007 会让 langdetect 的结果和 RQ3 的抽样都变，需要整本重跑并重写数字。
 - RQ2 可以补充的分析（审查时在 notebook 外试算过，还没加进 notebook）：
   - 控制发推时间：按时段比较，Amazon 事件期每个时段都更快或差不多，Apple 每个时段都更慢；回归（控制小时和星期几）Amazon −22%，Apple +182%。
@@ -405,7 +405,6 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
   - 父推文被删的推文会被当成对话开头，`is_first_tweet` 约有 1.4% 标错。
   - 4 个词以内的推文直接算英文，会混进少量非英文短推文。
 - 格式：RQ1 的四级小标题没有编号，RQ3 第 6 节的小标题有编号（6.1–6.3），这次没有统一。
-- 名字：notebook 开头写 “Prediction System”，系统那一节的标题是 “Prediction and Recommandation System”（Recommandation 拼错了），其他 7 格和本文档仍叫 Delivered System，需要统一成一个。
 - `data/rq1_manual_check.csv` 已经不被 main 使用，可以考虑删除。
 - `requirements.txt` 里的 `vaderSentiment` 已经没有 notebook 使用。
 
@@ -479,3 +478,7 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
     - 第 7 节开头去掉 “then look at the waiting times of the 20 most similar cases. How to use these waits is left to the Delivered System.”；系统开头去掉 “(RQ3 Section 7)”。
     - 没有代码依赖这一格，不用重跑。
   - 本文档同步 notebook 里的其他修改：RQ3 第 2 节 `clean_text()` 的说明（emoji 会被读成 `[UNK]`，不再算作保留的理由）；“全文约定”里图的颜色（几张不分品牌的图改用默认颜色，RQ3 评委对比图改成蓝、绿、红）。
+  - 系统改名：把 notebook 和本文档里的 “Delivered System” 都改成 “Prediction System”，因为 Delivered 可能有歧义；系统那一节标题的拼写改成 “Prediction and Recommendation System”。
+    - notebook 里改了 6 处：RQ1 Summary、RQ3 第 7 节标题、系统那一节标题、类的说明、等待时间表的图标题、Conclusion。
+    - 图标题改了以后，重跑了生成这张图需要的部分（开头的 import 和 RQ1 到这一格，约 30 秒），只替换了这张图；图下面的表格和之前完全一样。
+    - 更新记录里以前的条目保留当时的叫法。

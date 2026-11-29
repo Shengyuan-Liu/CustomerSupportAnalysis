@@ -206,7 +206,7 @@ RQ1 问的是：发推时间和措辞会不会影响回复速度。开头重新�
   - 粗鲁推文只是看起来更慢：它们更多出现在夜间和 bug 期间。在同一小时、同一天比较，几乎没有差别。
   - 礼貌用语对 Amazon 有小的、方向相反的影响（各在 2 分钟左右以内），对 Apple 几乎没有影响。
   - Prediction System 估计等待时间时，发推小时是最有用的输入；对 Apple 来说，那天是否处在高峰事件期间也有用（具体日期没法用在未来的问题上）。措辞只会让预测变化几分钟。
-- 限制：统一用美东时间（不知道真实时区）；词表读不懂反讽和上下文，也没有人工检查过；回归只能说明相关，不能说明因果（例如粗鲁推文可能问题更难）。“数据只有约 9 周”只写在最后的 Conclusion 里。
+- 限制：统一用美东时间（不知道真实时区）；词表读不懂反讽和上下文；人工抽查过约 50 条被标记的推文（粗鲁 50 条里 48 条对，礼貌 49 条里 34 条对，礼貌标错的 15 条里 9 条含 “thanks”，多数是反讽，这也是 “thanks” 单独作为一个特征的原因）；回归只能说明相关，不能说明因果（例如粗鲁推文可能问题更难）。“数据只有约 9 周”只写在最后的 Conclusion 里。
 
 ## Influence of Peak Events (RQ2)
 
@@ -401,13 +401,12 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
   - Amazon 换基准期：用 10/17–30 作基准，高峰期消息只多约 15%，但等待时间仍然更短（13.2 → 8.4 分钟）。
   - 用关键词看 Apple 客户在说什么：提到键盘或自动更正的比例最高约 8%（11/2–4），提到 iPhone X 的比例在 10/27 和 11/3 有高峰。
   - 每天新开的对话数比全部消息更能代表需求（回复慢时客户会追问）。
-- RQ1 Limitations 写词表 “not checked by hand”，但之前做过小样本人工检查（`data/rq1_manual_check.csv`：粗鲁标签约 96% 正确，礼貌标签约 69%）。要不要补充，待定。
 - RQ1 回归的样本不独立：62.6% 的案例来自有多个案例的客户。在 notebook 外用按客户聚类的标准误检查过，p 值和置信区间几乎不变，结论不受影响；可以考虑在 notebook 里加一句说明。
 - Data Cleaning：
   - 父推文被删的推文会被当成对话开头，`is_first_tweet` 约有 1.4% 标错。
   - 4 个词以内的推文直接算英文，会混进少量非英文短推文。
 - 格式：RQ1 的四级小标题没有编号，RQ3 第 6 节的小标题有编号（6.1–6.3），这次没有统一。
-- `data/rq1_manual_check.csv` 已经不被 main 使用，可以考虑删除。
+- `data/rq1_manual_check.csv` 不被 main 读取，RQ1 Limitations 里直接写了它的结果（只交 notebook，所以不读文件）。保留它作为人工检查的原始记录。
 - `requirements.txt` 里的 `vaderSentiment` 已经没有 notebook 使用。
 
 ## 更新记录
@@ -492,3 +491,7 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
     - 清理输出的做法和之前一样：去掉 torch 的提示、HF Hub 警告和模型加载进度条，语言检测的进度条只留最后一行；去掉 nbconvert 加的执行时间戳，notebook 的元数据保持原样。
     - 提交时只交 `main.ipynb`，所以删掉 notebook 开头 “### Data” 里的 “(see `README.md`)”。notebook 里不再提到 README；`README.md` 文件本身还在仓库里。只改文字，不用重跑。
     - 因为只交 notebook，把运行说明写进开头的说明格，在 “### Data” 后面加 “### How to Run”，三条：Python 3.11 以上和要装的包（pandas、numpy、matplotlib、statsmodels、scikit-learn、sentence-transformers、langdetect、tqdm，对应开头的 import）；把 `twcs.csv` 放进 `./data/twcs/`，在 notebook 所在的文件夹从新 kernel 全部运行，中间文件存到 `./data/`；整本约 7 分钟（语言检测约 6 分钟），第一次运行要联网下载 `all-MiniLM-L6-v2`，编码还要再几分钟。只改文字，不用重跑。
+  - 提交前的文字修改（只改 Markdown，不用重跑，输出不变）：
+    - RQ1 Limitations：原来写词表 “were not checked by hand”，和实际不符。改成人工抽查的结果：48 of 50 rude flags 和 34 of 49 polite flags 正确，礼貌标错的 15 条里 9 条含 “thanks”（多数是反讽），这也是 “thanks” 单独作为特征的原因。
+      - 数字来源：`data/rq1_manual_check.csv`（粗鲁、礼貌各 50 条）。用现在的词表重新标记这些推文：粗鲁 50 条仍全部被标为粗鲁；礼貌有 1 条现在不再被标记，所以只算 49 条。
+    - 第 26 格 “support tweets,  because” 多了一个空格；第 30 格列表前的逗号改成冒号；系统那一节开头 “the three rqs” 改成 “the three RQs”。

@@ -2,7 +2,7 @@
 
 这份文档按 `main.ipynb` 的章节顺序，说明每一部分做了什么、用了什么方法、得到了什么结果。章节名、变量名和列名保持英文，和 notebook 一致，方便对照查找。
 
-最后更新：2026-11-29
+最后更新：2026-11-30
 
 当前状态：
 - 整本 notebook 都已完成：Data Cleaning、RQ1、RQ2、RQ3、Prediction System 和 Conclusion。
@@ -309,16 +309,12 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
     - 加入随机基线（同品牌随机 5 个案例），因为 "send us a DM" 这类模板回复会让任意两个案例都显得相似。
     - 用 TF-IDF 和 embedding 两个“评委”打分，避免评委偏向自己的方法。
     - 回复先去掉客服签名（如 `^KH`），再用 `clean_text()` 清洗。
-  - 6.3 逐个 query 看两种方法的差距，并阅读差距最大的两个例子。
+  - 6.3 Gap for Each Query：逐个 query 看两种方法的差距（embedding 评委下 embedding 减 TF-IDF），画出 1,000 个 query 的差距分布。
 - 结果：
   - 两种方法找到的案例很不一样：前 5 个平均只有 0.49 个相同，645 个 query 完全不重合。
   - history 的回复里约 20%（19,615 / 99,245）是重复使用的模板。
   - TF-IDF 评委：随机 0.045，TF-IDF 0.081，embedding 0.096。Embedding 评委：随机 0.291，TF-IDF 0.367，embedding 0.399。
   - 逐个 query：embedding 赢 569 次、TF-IDF 赢 408 次（TF-IDF 评委）；628 次对 371 次（embedding 评委）。平均差距 0.032，634 个 query 的差距在 ±0.1 以内。
-  - 例子（两个方向差距最大的 query）：
-    - Embedding 赢得最多：Amazon 客户要更多 Kannada 电影。TF-IDF 第 1 个也是 Kannada 请求，但第 2、3 个只是含有 "films" 和 "available"（Prime 上没有某部电影、某个地区看不了电影）；embedding 前 3 个都在要 Kannada 电影，它们的回复和真实回复一样（"stay tuned as we expand our content selection"）。
-    - TF-IDF 赢得最多：Apple 客户创建 Apple ID 时不能选 “None”、只能填信用卡，还说已经发了 DM。真实回复只是确认收到 DM。TF-IDF 找到的是“请回复我的 DM”这类推文，回复也只谈 DM；embedding 找到的是 Apple ID 和付款问题，第 3 个就是同一个问题（没有 “None” 付款选项），但这些回复在讲问题本身。所以这次 TF-IDF 赢是因为真实回复的用词，不是因为匹配更有用。
-
 ### 7. Search Function for the Prediction System
 
 - 方法：
@@ -338,7 +334,6 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
   - 回复相似度是间接指标：约 20% 的回复是模板。
   - embedding 评委和 embedding 方法是同类模型，可能偏向它；TF-IDF 评委的方向一致，但差距更小。
   - 只测了最后 6 天的 1,000 个 query，匹配结果没有人工检查。
-  - Apple ID 的例子（TF-IDF 赢只是因为真实回复只确认了 DM）写在 6.3，Summary 里不再重复。
 
 ## Prediction and Recommendation System
 
@@ -495,3 +490,8 @@ RQ3 问的是：客户问一个新问题时，从历史案例里找相似的案�
     - RQ1 Limitations：原来写词表 “were not checked by hand”，和实际不符。改成人工抽查的结果：48 of 50 rude flags 和 34 of 49 polite flags 正确，礼貌标错的 15 条里 9 条含 “thanks”（多数是反讽），这也是 “thanks” 单独作为特征的原因。
       - 数字来源：`data/rq1_manual_check.csv`（粗鲁、礼貌各 50 条）。用现在的词表重新标记这些推文：粗鲁 50 条仍全部被标为粗鲁；礼貌有 1 条现在不再被标记，所以只算 49 条。
     - 第 26 格 “support tweets,  because” 多了一个空格；第 30 格列表前的逗号改成冒号；系统那一节开头 “the three rqs” 改成 “the three RQs”。
+- 2026-11-30
+  - 删掉 RQ3 6.3 里差距最大的两个例子（代码 1 格、结果说明 1 格），notebook 从 133 格变成 131 格。删掉的内容：Embedding 赢得最多的 Amazon Kannada 电影请求，和 TF-IDF 赢得最多的 Apple ID 付款问题（TF-IDF 赢只是因为真实回复只确认了 DM）。
+    - 6.3 标题从 “Example Queries” 改成 “Gap for Each Query”，去掉 “then read the query with the largest gap in each direction”。6.3 现在只有差距直方图（平均差距 0.032）。
+    - 后面没有代码用到这一格的变量 `examples`，不用重跑，其他格的代码和输出不变。删掉一个代码格后，执行编号中间会少一个号。
+    - 本文档同步删掉这两个例子的说明，RQ3 Limitations 里 “Apple ID 例子写在 6.3” 那句也删了。PPT 第 10 页的检索例子（music app crashing）来自 RQ3 第 4、5 节，不受影响。
